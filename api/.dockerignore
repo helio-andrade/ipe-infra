@@ -1,0 +1,6 @@
+# Fica fora do contexto do build
+Dockerfile
+.dockerignore
+.git
+**/__pycache__
+*.env

@@ -12,7 +12,7 @@ logging.basicConfig(filename="/tmp/api.log", level=logging.INFO,
                     format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("ipe")
 
-app = FastAPI(title="API de clientes da Contabilidade Ipê", version="1.0")
+app = FastAPI(title="API de clientes da Contabilidade Ipê", version="1.1")
 
 
 def conectar():
@@ -42,7 +42,7 @@ def obter(id: int):
             "SELECT id, nome, cidade FROM clientes WHERE id = %s",
             (id,)).fetchone()
     if cliente is None:
-        raise HTTPException(404, f"Não existe cliente com id {id}.")
+        raise HTTPException(404, f"Cliente não encontrado: id {id}.")
     return cliente
 
 
