@@ -12,7 +12,7 @@ logging.basicConfig(level=logging.INFO,
                     format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("ipe")
 
-app = FastAPI(title="API de clientes da Contabilidade Ipê", version="1.3")
+app = FastAPI(title="API de clientes da Contabilidade Ipê", version="1.4")
 
 
 def conectar():
@@ -25,13 +25,15 @@ def conectar():
 class ClienteNovo(BaseModel):
     nome: str = Field(min_length=3, max_length=80)
     cidade: str = Field(min_length=2, max_length=60)
+    telefone: str | None = Field(default=None, max_length=20)
 
 
 @app.get("/clientes")
 def listar(request: Request):
     with conectar() as con:
         clientes = con.execute(
-            "SELECT id, nome, cidade FROM clientes ORDER BY id").fetchall()
+            "SELECT id, nome, cidade, telefone FROM clientes ORDER BY id"
+        ).fetchall()
     return {"clientes": clientes, "links": {"self": str(request.url)}}
 
 
@@ -39,7 +41,7 @@ def listar(request: Request):
 def obter(id: int):
     with conectar() as con:
         cliente = con.execute(
-            "SELECT id, nome, cidade FROM clientes WHERE id = %s",
+            "SELECT id, nome, cidade, telefone FROM clientes WHERE id = %s",
             (id,)).fetchone()
     if cliente is None:
         raise HTTPException(404, f"Cliente não encontrado: id {id}.")
@@ -50,9 +52,9 @@ def obter(id: int):
 def incluir(dados: ClienteNovo, request: Request):
     with conectar() as con:
         cliente = con.execute(
-            "INSERT INTO clientes (nome, cidade) VALUES (%s, %s)"
-            " RETURNING id, nome, cidade",
-            (dados.nome, dados.cidade)).fetchone()
+            "INSERT INTO clientes (nome, cidade, telefone) VALUES (%s, %s, %s)"
+            " RETURNING id, nome, cidade, telefone",
+            (dados.nome, dados.cidade, dados.telefone)).fetchone()
     log.info("cliente %s incluído por %s", cliente["id"], request.client.host)
     return cliente
 
