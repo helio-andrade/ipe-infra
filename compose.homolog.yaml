@@ -1,0 +1,19 @@
+# Homologação: banco e API próprios, senha em segredo, API só no localhost.
+services:
+  banco:
+    environment:
+      POSTGRES_DB: ipe
+      POSTGRES_PASSWORD_FILE: /run/secrets/banco_senha
+    secrets:
+      - banco_senha
+  api:
+    environment:
+      IPE_BANCO_SENHA_FILE: /run/secrets/banco_senha
+    secrets:
+      - banco_senha
+    ports:
+      - "127.0.0.1:8001:8000"
+
+secrets:
+  banco_senha:
+    file: ./segredos/homolog-banco-senha.txt

@@ -1,0 +1,31 @@
+# Produção: portas públicas, senha em segredo e os volumes que já existem.
+services:
+  banco:
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/banco_senha
+    secrets:
+      - banco_senha
+  api:
+    environment:
+      IPE_BANCO_SENHA_FILE: /run/secrets/banco_senha
+    secrets:
+      - banco_senha
+  proxy:
+    ports:
+      - "80:80"
+      - "443:443"
+
+secrets:
+  banco_senha:
+    file: ./segredos/prod-banco-senha.txt
+
+volumes:
+  banco:
+    name: ipe-banco
+    external: true
+  proxy-dados:
+    name: ipe-proxy-dados
+    external: true
+  proxy-config:
+    name: ipe-proxy-config
+    external: true

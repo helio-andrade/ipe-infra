@@ -12,7 +12,7 @@ logging.basicConfig(level=logging.INFO,
                     format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("ipe")
 
-app = FastAPI(title="API de clientes da Contabilidade Ipê", version="1.2")
+app = FastAPI(title="API de clientes da Contabilidade Ipê", version="1.3")
 
 
 def conectar():

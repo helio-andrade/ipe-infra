@@ -1,14 +1,12 @@
-# Contabilidade Ipê: a stack inteira num arquivo só.
+# Contabilidade Ipê: o que é igual em todos os ambientes.
 name: ipe
 
 services:
   banco:
     image: postgres:19
     restart: unless-stopped
-    environment:
-      POSTGRES_PASSWORD: ${BANCO_SENHA}
     volumes:
-      - ipe-banco:/var/lib/postgresql
+      - banco:/var/lib/postgresql
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "postgres", "-d", "ipe"]
       interval: 5s
@@ -17,11 +15,9 @@ services:
       start_period: 10s
 
   api:
-    image: ipe-api:1.2
+    image: ipe-api:${API_VERSAO:?defina API_VERSAO no arquivo de ambiente}
     build: ./api
     restart: unless-stopped
-    environment:
-      IPE_BANCO_SENHA: ${BANCO_SENHA}
     depends_on:
       banco:
         condition: service_healthy
@@ -35,13 +31,10 @@ services:
   proxy:
     image: caddy:2.11
     restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
     volumes:
       - ./proxy:/etc/caddy:ro
-      - ipe-proxy-dados:/data
-      - ipe-proxy-config:/config
+      - proxy-dados:/data
+      - proxy-config:/config
     depends_on:
       site:
         condition: service_started
@@ -49,9 +42,6 @@ services:
         condition: service_healthy
 
 volumes:
-  ipe-banco:
-    external: true
-  ipe-proxy-dados:
-    external: true
-  ipe-proxy-config:
-    external: true
+  banco:
+  proxy-dados:
+  proxy-config:
