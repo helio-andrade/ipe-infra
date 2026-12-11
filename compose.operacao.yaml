@@ -1,0 +1,37 @@
+# Operação da Ipê: tarefas e ferramentas que não fazem parte do site.
+services:
+  relatorio:
+    image: python:3.15-slim
+    profiles: ["relatorio"]
+    volumes:
+      - ./relatorio:/app:ro
+    command: ["python", "/app/relatorio.py"]
+    cpus: 1
+    mem_limit: 3g
+
+  proxy:
+    networks:
+      default:
+        aliases: [ipe.lab, api.ipe.lab]
+
+  status:
+    image: louislam/uptime-kuma:2.5.13
+    restart: unless-stopped
+    volumes:
+      - status-dados:/app/data
+
+  correio:
+    image: axllent/mailpit:v1.35
+    restart: unless-stopped
+
+  painel:
+    image: portainer/portainer-ce:2.45.5
+    profiles: ["painel"]
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - painel-dados:/data
+
+volumes:
+  status-dados:
+  painel-dados:

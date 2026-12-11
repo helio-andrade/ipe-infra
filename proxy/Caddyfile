@@ -11,5 +11,13 @@ api.ipe.lab {
 }
 
 status.ipe.lab {
-	respond "Monitoramento da Ipê: em breve." 200
+	reverse_proxy status:3001
+}
+
+correio.ipe.lab {
+	reverse_proxy correio:8025
+}
+
+painel.ipe.lab {
+	reverse_proxy painel:9000
 }
