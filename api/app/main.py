@@ -8,11 +8,11 @@ from pydantic import BaseModel, Field
 
 from app import config
 
-logging.basicConfig(filename="/tmp/api.log", level=logging.INFO,
+logging.basicConfig(level=logging.INFO,
                     format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("ipe")
 
-app = FastAPI(title="API de clientes da Contabilidade Ipê", version="1.1")
+app = FastAPI(title="API de clientes da Contabilidade Ipê", version="1.2")
 
 
 def conectar():
