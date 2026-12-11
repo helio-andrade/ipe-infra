@@ -1,0 +1,15 @@
+{
+	local_certs
+}
+
+ipe.lab {
+	reverse_proxy site:80
+}
+
+api.ipe.lab {
+	reverse_proxy api:8000
+}
+
+status.ipe.lab {
+	respond "Monitoramento da Ipê: em breve." 200
+}

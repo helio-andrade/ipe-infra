@@ -1,0 +1,57 @@
+# Contabilidade Ipê: a stack inteira num arquivo só.
+name: ipe
+
+services:
+  banco:
+    image: postgres:19
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${BANCO_SENHA}
+    volumes:
+      - ipe-banco:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "ipe"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  api:
+    image: ipe-api:1.2
+    build: ./api
+    restart: unless-stopped
+    environment:
+      IPE_BANCO_SENHA: ${BANCO_SENHA}
+    depends_on:
+      banco:
+        condition: service_healthy
+
+  site:
+    image: nginx:1.30
+    restart: unless-stopped
+    volumes:
+      - /srv/ipe/site:/usr/share/nginx/html:ro
+
+  proxy:
+    image: caddy:2.11
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./proxy:/etc/caddy:ro
+      - ipe-proxy-dados:/data
+      - ipe-proxy-config:/config
+    depends_on:
+      site:
+        condition: service_started
+      api:
+        condition: service_healthy
+
+volumes:
+  ipe-banco:
+    external: true
+  ipe-proxy-dados:
+    external: true
+  ipe-proxy-config:
+    external: true
