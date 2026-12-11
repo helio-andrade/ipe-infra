@@ -6,6 +6,7 @@ services:
     volumes:
       - ./relatorio:/app:ro
     command: ["python", "/app/relatorio.py"]
+    user: "65534:65534"
     cpus: 1
     mem_limit: 3g
 

@@ -1,6 +1,8 @@
 # Produção: portas públicas, senha em segredo e os volumes que já existem.
 services:
   banco:
+    ports:
+      - "127.0.0.1:5432:5432"
     environment:
       POSTGRES_PASSWORD_FILE: /run/secrets/banco_senha
     secrets:
